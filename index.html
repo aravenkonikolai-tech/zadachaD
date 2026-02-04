@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="kanban-app">
+    <!-- Сайдбар -->
+    <div class="sidebar">
+        <!-- Логотип -->
+        <div class="sidebar-logo">
+            <div class="logo-icon">Z</div>
+            <div class="logo-text">Задачи</div>
+        </div>
+        <!-- Заголовок сайдбара -->
+        <div class="sidebar-header">
+            <h2>Мои доски</h2>
+            <button id="theme-toggle" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+        <!-- Кнопка Сроки -->
+        <div class="deadlines-tab">
+            <button id="deadlines-btn">
+                <i class="far fa-calendar-alt"></i> Сроки
+            </button>
+        </div>
+        <!-- Список досок -->
+        <ul id="boards-list">
+            <!-- Доски будут добавлены динамически -->
+        </ul>
+        <!-- Кнопки сайдбара -->
+        <div class="sidebar-buttons">
+            <button id="add-board-btn" class="sidebar-btn">
+                <i class="fas fa-plus"></i> Новая доска
+            </button>
+            <button id="add-folder-btn" class="sidebar-btn">
+                <i class="fas fa-folder-plus"></i> Новая папка
+            </button>
+        </div>
+        <!-- Настройки -->
+        <div class="export-import-section">
+            <button id="export-data-btn" class="export-btn">
+                <i class="fas fa-file-export"></i> Экспорт базы
+            </button>
+            <button id="import-data-btn" class="import-btn">
+                <i class="fas fa-file-import"></i> Импорт базы
+            </button>
+            <button id="settings-btn" class="settings-btn">
+                <i class="fas fa-cog"></i> Настройки
+            </button>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+        <div class="board-header">
+            <h1 id="board-title">Добро пожаловать!</h1>
+            <button id="add-column-btn" class="add-column-btn">
+                <i class="fas fa-plus"></i> Добавить колонку
+            </button>
+        </div>
+        <div id="board" class="board">
+            <!-- Колонки будут добавлены динамически -->
+        </div>
+    </div>
+
+    <!-- Модальное окно выбора даты -->
+    <div id="datepicker-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="far fa-calendar-alt"></i> Выберите дату дедлайна</h3>
+                <button class="close-modal" title="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="date" id="deadline-date">
+                <div class="date-actions">
+                    <button id="clear-deadline" class="btn-clear">
+                        <i class="fas fa-trash"></i> Очистить
+                    </button>
+                    <button id="set-deadline" class="btn-set">
+                        <i class="fas fa-check"></i> Установить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно импорта -->
+    <div id="import-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-import"></i> Импорт данных</h3>
+                <button class="close-modal" title="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Внимание! Импорт заменит все текущие данные. Рекомендуется предварительно экспортировать текущую базу.</p>
+                </div>
+                <div id="file-drop-area" class="file-upload-area">
+                    <i class="fas fa-file-import"></i>
+                    <p>Перетащите JSON файл сюда или</p>
+                    <button id="browse-files-btn" class="browse-btn">
+                        <i class="fas fa-folder-open"></i> Выберите файл
+                    </button>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                </div>
+                <div class="import-actions">
+                    <button id="cancel-import" class="btn-clear">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                    <button id="confirm-import" class="btn-set" disabled>
+                        <i class="fas fa-check"></i> Импортировать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content settings-modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> Настройки</h3>
+                <button class="close-modal" title="Закрыть">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Вкладки -->
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="interface">Интерфейс</button>
+                    <button class="settings-tab" data-tab="appearance">Внешний вид</button>
+                    <button class="settings-tab" data-tab="telegram">Telegram</button>
+                </div>
+                
+                <!-- Контент вкладок -->
+                <div class="settings-tab-content active" id="interface-tab">
+                    <!-- Настройки интерфейса -->
+                    <h4><i class="fas fa-palette"></i> Настройки интерфейса</h4>
+                    
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="compact-mode" />
+                            <i class="fas fa-compress-alt"></i> Компактный режим
+                        </label>
+                    </div>
+                    
+                    <!-- Прозрачность колонок -->
+                    <div class="setting-item">
+                        <label for="column-opacity">
+                            <i class="fas fa-layer-group"></i> Прозрачность колонок:
+                            <span id="opacity-value">80%</span>
+                        </label>
+                        <input type="range" id="column-opacity" min="10" max="100" value="80">
+                    </div>
+                    
+                    <!-- Настройки шрифта -->
+                    <div class="setting-item">
+                        <label for="font-family">
+                            <i class="fas fa-font"></i> Шрифт:
+                        </label>
+                        <select id="font-family">
+                            <option value="system-ui">Системный шрифт</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Helvetica">Helvetica</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="'Segoe UI'">Segoe UI</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <label for="font-size">
+                            <i class="fas fa-text-height"></i> Размер шрифта:
+                            <span id="font-size-value">14px</span>
+                        </label>
+                        <input type="range" id="font-size" min="10" max="20" value="14">
+                    </div>
+                </div>
+                
+                <div class="settings-tab-content" id="appearance-tab">
+                    <!-- Настройки внешнего вида -->
+                    <h4><i class="fas fa-image"></i> Фон доски</h4>
+                    
+                    <!-- Выбор фона -->
+                    <div class="setting-item">
+                        <label for="board-background">
+                            <i class="fas fa-fill-drip"></i> Фон доски:
+                        </label>
+                        <select id="board-background">
+                            <option value="default">По умолчанию</option>
+                            <option value="gradient">Градиент</option>
+                            <option value="pattern">Узор</option>
+                            <option value="custom">Свой фон</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Загрузка своего фона -->
+                    <div class="setting-item" id="custom-bg-upload" style="display: none;">
+                        <label for="bg-upload">
+                            <i class="fas fa-upload"></i> Загрузить фон:
+                        </label>
+                        <input type="file" id="bg-upload" accept="image/*">
+                        <button id="clear-bg" class="secondary-btn">Очистить</button>
+                    </div>
+                    
+                    <!-- Предпросмотр фона -->
+                    <div class="bg-preview">
+                        <div class="preview-item" data-bg="default"></div>
+                        <div class="preview-item" data-bg="gradient"></div>
+                        <div class="preview-item" data-bg="pattern"></div>
+                    </div>
+                    
+                    <!-- Цвет акцента -->
+                    <div class="setting-item">
+                        <label for="accent-color">
+                            <i class="fas fa-palette"></i> Цвет акцента:
+                        </label>
+                        <input type="color" id="accent-color" value="#4a90e2">
+                    </div>
+                </div>
+                
+                <div class="settings-tab-content" id="telegram-tab">
+                    <!-- Настройки Telegram бота -->
+                    <div class="telegram-instruction">
+                        <h4><i class="fas fa-info-circle"></i> Инструкция по созданию бота:</h4>
+                        <ol>
+                            <li>Откройте Telegram и найдите <code>@BotFather</code></li>
+                            <li>Отправьте команду <code>/newbot</code></li>
+                            <li>Придумайте имя бота (например: My Kanban Notifier)</li>
+                            <li>Придумайте username бота (должен заканчиваться на bot, например: my_kanban_notifier_bot)</li>
+                            <li>Скопируйте токен, который вам выдаст BotFather (выглядит примерно так: <code>1234567890:ABCdefGHIjklMNOpqrsTUVwxyz</code>)</li>
+                            <li>Найдите созданного бота в Telegram и отправьте ему команду <code>/start</code></li>
+                            <li>Скопируйте ваш Chat ID (нажмите кнопку "Получить Chat ID" ниже)</li>
+                            <li>Вставьте токен и Chat ID в поля ниже</li>
+                        </ol>
+                    </div>
+
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label for="bot-token">
+                                <i class="fas fa-key"></i> Токен бота:
+                            </label>
+                            <input type="password" id="bot-token" placeholder="1234567890:ABCdefGHIjklMNOpqrsTUVwxyz">
+                            <button id="toggle-token-visibility" class="toggle-visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="chat-id">
+                                <i class="fas fa-user"></i> Chat ID:
+                            </label>
+                            <input type="text" id="chat-id" placeholder="123456789">
+                            <button id="get-chat-id" class="secondary-btn">
+                                <i class="fas fa-question-circle"></i> Как получить Chat ID
+                            </button>
+                        </div>
+
+                        <div class="test-connection">
+                            <button id="test-bot-connection" class="secondary-btn">
+                                <i class="fas fa-plug"></i> Проверить подключение
+                            </button>
+                            <span id="connection-status" class="disconnected">Не подключено</span>
+                        </div>
+                    </div>
+
+                    <div class="notification-settings">
+                        <h4><i class="fas fa-bell"></i> Настройки уведомлений:</h4>
+                        
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="overdue-notifications">
+                                <i class="fas fa-exclamation-triangle"></i> Уведомления о просроченных задачах
+                            </label>
+                            <div class="frequency-settings">
+                                <label for="overdue-frequency">
+                                    <i class="fas fa-clock"></i> Периодичность:
+                                </label>
+                                <select id="overdue-frequency">
+                                    <option value="1">Каждый час</option>
+                                    <option value="6">Каждые 6 часов</option>
+                                    <option value="12">Каждые 12 часов</option>
+                                    <option value="24" selected>Раз в день</option>
+                                    <option value="168">Раз в неделю</option>
+                                </select>
+                                <span class="time-unit">часов</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="today-notifications" checked>
+                                <i class="fas fa-calendar-day"></i> Уведомления о задачах на сегодня
+                            </label>
+                            <div class="frequency-settings">
+                                <label for="today-frequency">
+                                    <i class="fas fa-clock"></i> Периодичность:
+                                </label>
+                                <select id="today-frequency">
+                                    <option value="1">Каждый час</option>
+                                    <option value="3">Каждые 3 часа</option>
+                                    <option value="6" selected>Каждые 6 часов</option>
+                                    <option value="12">Каждые 12 часов</option>
+                                </select>
+                                <span class="time-unit">часов</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <label for="notify-time">
+                                <i class="fas fa-clock"></i> Время первого уведомления:
+                            </label>
+                            <input type="time" id="notify-time" value="09:00">
+                        </div>
+                    </div>
+
+                    <div class="bot-info">
+                        <h4><i class="fas fa-robot"></i> Что умеет бот:</h4>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Отправляет уведомления о просроченных задачах</li>
+                            <li><i class="fas fa-check"></i> Отправляет уведомления о задачах на сегодня</li>
+                            <li><i class="fas fa-check"></i> Не уведомляет о выполненных задачах (отмеченных галочкой)</li>
+                            <li><i class="fas fa-check"></i> Не уведомляет об удаленных задачах</li>
+                            <li><i class="fas fa-check"></i> Отправляет уведомления по выбранному расписанию</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-actions">
+                <button id="disable-telegram" class="btn-clear">
+                    <i class="fas fa-power-off"></i> Отключить уведомления
+                </button>
+                <button id="reset-settings" class="btn-clear">
+                    <i class="fas fa-undo"></i> Сбросить
+                </button>
+                <button id="save-settings" class="btn-set">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="script-core.js"></script>
+    <script src="script-settings.js"></script>
+    <script src="script-lists.js"></script>
+    <script src="script-t.js"></script>
+</body>
+</html>
